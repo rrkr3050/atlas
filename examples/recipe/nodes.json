@@ -1,0 +1,15 @@
+{
+  "nodes": [
+    {"id":"recipe","kind":"app","label":"レシピアプリ","description":"献立と食材コストの管理","paths":["web","server"]},
+    {"id":"recipe.gui","parentId":"recipe","kind":"layer","layerType":"gui","label":"GUI","description":"献立の閲覧・レシピ登録","paths":["web"],"targets":["recipe.api"]},
+    {"id":"recipe.api","parentId":"recipe","kind":"layer","layerType":"api","label":"サーバー部","description":"分量の換算と価格計算","paths":["server/api"],"targets":["recipe.db"]},
+    {"id":"recipe.db","parentId":"recipe","kind":"layer","layerType":"storage","label":"保存データ","description":"食材・レシピのマスタ","paths":["server/data"]},
+    {"id":"recipe.list","parentId":"recipe.gui","kind":"feature","label":"レシピ一覧","paths":["web/RecipeList.tsx"],"targets":["recipe.detail"]},
+    {"id":"recipe.detail","parentId":"recipe.gui","kind":"feature","label":"調理手順","paths":["web/RecipeDetail.tsx"],"targets":["recipe.scale"]},
+    {"id":"recipe.scale","parentId":"recipe.api","kind":"feature","label":"分量の換算","paths":["server/api/scale.py"],"targets":["recipe.cost"]},
+    {"id":"recipe.cost","parentId":"recipe.api","kind":"feature","label":"一食のコスト","paths":["server/api/cost.py"],"targets":["recipe.prices"]},
+    {"id":"recipe.prices","parentId":"recipe.db","kind":"feature","label":"食材単価","paths":["server/data/prices.json"]},
+    {"id":"recipe.recipes","parentId":"recipe.db","kind":"feature","label":"レシピDB","paths":["server/data/recipes.sql"]}
+  ],
+  "edges": [{"source":"recipe","target":"allinone","label":"食事ログ"}]
+}

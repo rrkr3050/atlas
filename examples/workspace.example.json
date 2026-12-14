@@ -1,0 +1,11 @@
+{
+  "repositories": ["C:/dev/allinone", "C:/dev/recipe"],
+  "orca": {
+    "enabled": false,
+    "argv": [
+      "orca", "agent", "launch", "--agent", "claude", "--worktree",
+      "{worktree}", "--prompt", "{prompt}", "--json"
+    ],
+    "timeoutSeconds": 60
+  }
+}

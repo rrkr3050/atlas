@@ -1,0 +1,98 @@
+# Demo only: example paths refer to an imaginary checkout.
+nodes:
+  - id: allinone
+    kind: app
+    label: allinone
+    description: 習慣・活動ログ・日次レポートをひとつに
+    paths: [src, tests]
+  - id: allinone.gui
+    kind: layer
+    parentId: allinone
+    layerType: gui
+    label: GUI
+    description: 今日のダッシュボードと習慣の記録
+    paths: [src/frontend]
+  - id: allinone.api
+    kind: layer
+    parentId: allinone
+    layerType: api
+    label: サーバー部
+    description: 習慣の集計・連続日数・目標達成の判定
+    paths: [src/backend/services, src/backend/routes]
+  - id: allinone.db
+    kind: layer
+    parentId: allinone
+    layerType: storage
+    label: データベース
+    description: SQLite のスキーマと永続化
+    paths: [src/backend/models, migrations]
+  - id: allinone.sync
+    kind: layer
+    parentId: allinone
+    layerType: integration
+    label: 外部連携
+    description: ActivityWatch と食事ログの取り込み
+    paths: [src/backend/connectors]
+  - id: allinone.today
+    kind: feature
+    parentId: allinone.gui
+    label: 今日の記録
+    paths: [src/frontend/views/Today.tsx]
+  - id: allinone.chart
+    kind: feature
+    parentId: allinone.gui
+    label: 習慣ヒートマップ
+    paths: [src/frontend/widgets/HabitHeatmap.tsx]
+  - id: allinone.habit
+    kind: feature
+    parentId: allinone.api
+    label: Habit集計API
+    description: GET /api/habits/stats
+    paths: [src/backend/routes/habits.py, tests/test_habits.py]
+  - id: allinone.milestone
+    kind: feature
+    parentId: allinone.api
+    label: マイルストーン判定
+    description: 連続達成日数と報酬の判定ロジック
+    paths: [src/backend/services/milestone.py, src/backend/models/habit.py]
+  - id: allinone.habits-table
+    kind: feature
+    parentId: allinone.db
+    label: SQLite・habits
+    paths: [src/backend/models/habit.py, migrations/001_habits.sql]
+  - id: allinone.events-table
+    kind: feature
+    parentId: allinone.db
+    label: SQLite・events
+    paths: [src/backend/models/event.py]
+  - id: allinone.batch
+    kind: feature
+    parentId: allinone.sync
+    label: 活動ログ取得バッチ
+    paths: [src/backend/connectors/activitywatch.py]
+  - id: allinone.meals
+    kind: feature
+    parentId: allinone.sync
+    label: 食事ログ同期
+    paths: [src/backend/connectors/meals.py]
+  - id: activitywatch
+    kind: external
+    label: ActivityWatch
+    description: PCのアクティビティログ
+  - id: discord
+    kind: external
+    label: Discord
+    description: 日次の通知とランキング速報
+edges:
+  - { source: activitywatch, target: allinone, label: 活動ログ }
+  - { source: allinone, target: discord, label: 日報 }
+  - { source: allinone.gui, target: allinone.api, label: REST }
+  - { source: allinone.sync, target: allinone.api, label: 取り込み }
+  - { source: allinone.api, target: allinone.db, label: SQL }
+  - { source: allinone.today, target: allinone.chart }
+  - { source: allinone.chart, target: allinone.habit }
+  - { source: allinone.habit, target: allinone.milestone }
+  - { source: allinone.batch, target: allinone.milestone }
+  - { source: allinone.milestone, target: allinone.habits-table }
+  - { source: allinone.batch, target: allinone.events-table }
+  - { source: allinone.meals, target: allinone.events-table }

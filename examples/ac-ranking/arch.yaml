@@ -1,0 +1,15 @@
+nodes:
+  - {id: ac-ranking, kind: app, label: AC Ranking, description: タイムアタックの集計・可視化, paths: [ui, api, bot]}
+  - {id: ac.gui, kind: layer, parentId: ac-ranking, layerType: gui, label: GUI, description: コース別タイムと区間比較, paths: [ui], targets: [ac.api]}
+  - {id: ac.api, kind: layer, parentId: ac-ranking, layerType: api, label: サーバー部, description: ランキング集計と差分API, paths: [api], targets: [ac.bot]}
+  - {id: ac.bot, kind: layer, parentId: ac-ranking, layerType: integration, label: 通知, description: Discord向け更新通知, paths: [bot]}
+  - {id: ac.table, kind: feature, parentId: ac.gui, label: 順位表, paths: [ui/TimingTable.tsx], targets: [ac.sectors]}
+  - {id: ac.sectors, kind: feature, parentId: ac.gui, label: セクター比較, paths: [ui/Sectors.tsx], targets: [ac.stats]}
+  - {id: ac.stats, kind: feature, parentId: ac.api, label: セッション集計, paths: [api/session.py], targets: [ac.laps]}
+  - {id: ac.laps, kind: feature, parentId: ac.api, label: ベストラップ判定, paths: [api/best.py], targets: [ac.banner]}
+  - {id: ac.banner, kind: feature, parentId: ac.bot, label: バナー生成, paths: [bot/render.py], targets: [ac.notify]}
+  - {id: ac.notify, kind: feature, parentId: ac.bot, label: Discord 配信, paths: [bot/notify.py]}
+  - {id: acserver, kind: external, label: AC Server, description: ラップ・セクタータイムの計測元}
+edges:
+  - {source: acserver, target: ac-ranking, label: ラップログ}
+  - {source: ac-ranking, target: discord, label: 速報}
